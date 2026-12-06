@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confluent Canal: Voltage Nexus</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="viewport-wrapper">
+    <div id="game-stage" role="application" aria-label="Confluent Canal: Voltage Nexus">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- IN-GAME HUD (Visible during PLAYING / PAUSED / LEVEL_COMPLETE / GAME_OVER / VICTORY) -->
+      <header id="game-hud" class="hud hidden" aria-live="polite">
+        <div class="hud-group hud-left">
+          <div class="hud-pill hud-level">
+            <span class="hud-label">SECTOR</span>
+            <strong id="hud-level-name">L1: Canal Initiation</strong>
+          </div>
+          <div class="hud-pill hud-timer">
+            <span class="hud-label">TIME</span>
+            <strong id="hud-timer">00:00</strong>
+          </div>
+          <div class="hud-pill hud-score">
+            <span class="hud-label">SCORE</span>
+            <strong id="hud-score">0</strong>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
+          <div class="hud-meter-card">
+            <span class="hud-label">INPUT</span>
+            <strong id="hud-input-v" class="cyan-text">100.0V</strong>
+          </div>
+          <div class="hud-meter-card">
+            <span class="hud-label">MOTOR A</span>
+            <strong id="hud-motor-a">60.0V</strong>
+            <span id="hud-motor-a-target" class="hud-sub">Target 55–65V</span>
+          </div>
+          <div class="hud-meter-card">
+            <span class="hud-label">MOTOR B</span>
+            <strong id="hud-motor-b">40.0V</strong>
+            <span id="hud-motor-b-target" class="hud-sub">Target 35–45V</span>
+          </div>
+          <div class="hud-meter-card">
+            <span class="hud-label" id="hud-pot-label">POT P1</span>
+            <strong id="hud-pot-pos" class="blue-text">50%</strong>
+          </div>
+          <div class="hud-meter-card hud-objective">
+            <div class="hud-obj-head">
+              <span class="hud-label">NEXUS LOCK</span>
+              <strong id="hud-obj-pct">0%</strong>
+            </div>
+            <div class="hud-bar-track">
+              <div id="hud-obj-fill" class="hud-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div id="hud-integrity-pill" class="hud-pill hud-integrity">
+            <span class="hud-label">INTEGRITY</span>
+            <strong id="hud-integrity">100%</strong>
+          </div>
+          <div id="hud-emp-badge" class="hud-status-badge status-clear" title="EMP Pulse Status">
+            <span class="status-dot"></span>
+            <span id="hud-emp-text">EMP: CLEAR</span>
+          </div>
+          <div id="hud-gate-badge" class="hud-status-badge status-clear" title="Floodgate Status">
+            <span class="status-dot"></span>
+            <span id="hud-gate-text">GATES: OPEN</span>
+          </div>
+          <div class="hud-actions">
+            <button id="btn-hud-mute" class="icon-btn" title="Mute / Unmute (M)" aria-label="Toggle Audio">🔊</button>
+            <button id="btn-hud-restart" class="icon-btn" title="Restart Level (R)" aria-label="Restart Level">↻</button>
+            <button id="btn-hud-pause" class="icon-btn" title="Pause Game (Space / Esc)" aria-label="Pause Game">⏸</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- BOTTOM CONTROLS & CONTEXT STRIP -->
+      <footer id="hud-footer" class="hud-footer hidden">
+        <div id="hud-selection-info" class="footer-selection">Selected: <strong>P1 (Primary Splitter)</strong> — 50%</div>
+        <div id="hud-tutorial-banner" class="footer-hint">Drag wipers or press A/D (←/→) • ↑/↓ Select Control • Enter Toggle Switch • Space Pause • R Restart</div>
+      </footer>
+
+      <!-- MAIN MENU OVERLAY -->
+      <section id="screen-menu" class="overlay-screen active" aria-label="Main Menu">
+        <div class="menu-shell">
+          <div class="menu-emblem-row">
+            <img src="assets/nexus-emblem.svg" alt="Voltage Nexus Emblem" class="nexus-emblem" />
+            <span class="menu-tag">HYDRO-ELECTRICAL STRATEGY GRID</span>
+          </div>
+          <h1 class="game-title" aria-label="Confluent Canal: Voltage Nexus">
+            <span class="title-main">CONFLUENT CANAL</span>
+            <span class="title-sub">VOLTAGE NEXUS</span>
+          </h1>
+          <p class="menu-subtitle">
+            Balance braided delta aqueducts, regulate twin-motor voltage dividers, and survive EMP disruptions &amp; silted floodgates.
+          </p>
+          <div class="menu-buttons">
+            <button id="btn-start-game" class="btn btn-primary">
+              <span class="btn-glow"></span>
+              ▶ Start Game
+            </button>
+            <button id="btn-level-select" class="btn btn-secondary">⊞ Level Selection</button>
+            <button id="btn-how-to-play" class="btn btn-secondary">◈ How to Play</button>
+            <button id="btn-settings" class="btn btn-secondary">⚙ Settings</button>
+            <button id="btn-credits" class="btn btn-secondary">✦ Credits</button>
+          </div>
+          <div id="menu-progress-summary" class="menu-progress-summary">
+            Campaign Progress: 0 / 5 Sectors Cleared • Total Stars: 0 / 15 ★
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL SELECTION MODAL -->
+      <section id="screen-levels" class="overlay-screen" aria-label="Level Selection">
+        <div class="panel-card panel-wide">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">SECTOR DIRECTORY</span>
+              <h2>Level Selection</h2>
+            </div>
+            <div id="levels-overall-progress" class="progress-badge">1 / 5 Unlocked</div>
+          </div>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="panel-footer">
+            <button id="btn-levels-back" class="btn btn-secondary">← Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW TO PLAY MODAL -->
+      <section id="screen-howto" class="overlay-screen" aria-label="How to Play">
+        <div class="panel-card panel-wide">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">OPERATOR MANUAL</span>
+              <h2>How to Play</h2>
+            </div>
+          </div>
+          <div class="howto-grid">
+            <div class="howto-block">
+              <h3>⚡ Confluent Potentiometer Math</h3>
+              <p>Each horizontal potentiometer divides incoming voltage between two output branches using real voltage division:</p>
+              <code>Motor A = V_in × (Slider / 100)</code>
+              <code>Motor B = V_in × (1 - Slider / 100)</code>
+              <p>In braided aqueduct sectors, upstream nodes feed downstream junctions and motors simultaneously.</p>
+            </div>
+            <div class="howto-block">
+              <h3>🎛 Controls</h3>
+              <ul>
+                <li><strong>Mouse Drag:</strong> Drag any potentiometer wiper left or right.</li>
+                <li><strong>Mouse Click:</strong> Select nodes/sliders or toggle canal switches.</li>
+                <li><strong>↑ / ↓ or Tab:</strong> Cycle between active potentiometers &amp; switches.</li>
+                <li><strong>A / D or ← / →:</strong> Adjust selected potentiometer (hold <strong>Shift</strong> for fine 0.5% tuning).</li>
+                <li><strong>Enter:</strong> Toggle selected junction switch.</li>
+                <li><strong>Space / Esc:</strong> Pause / Resume &nbsp;•&nbsp; <strong>R:</strong> Instant Restart &nbsp;•&nbsp; <strong>M:</strong> Mute.</li>
+              </ul>
+            </div>
+            <div class="howto-block">
+              <h3>⚠ Hazards &amp; Targets</h3>
+              <ul>
+                <li><strong>EMP Pulses:</strong> Periodically lock the <em>most recently used</em> control. Keep secondary controls ready!</li>
+                <li><strong>Silted Floodgates:</strong> Warn before closing. Routing voltage into a silted gate causes backpressure damage—flip bypass switches!</li>
+                <li><strong>Overcharge / Stall:</strong> Extreme voltage drains System Integrity. Keep targets green until <strong>Nexus Lock reaches 100%</strong>.</li>
+              </ul>
+            </div>
+            <div class="howto-block">
+              <h3>★ Scoring &amp; Ratings</h3>
+              <p>Earn up to 3 Stars per sector based on voltage accuracy, completion speed, low control thrashing, and preserved System Integrity.</p>
+              <p>Progress and best scores are saved automatically in your browser.</p>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button id="btn-howto-back" class="btn btn-primary">Got It — Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS MODAL -->
+      <section id="screen-settings" class="overlay-screen" aria-label="Settings">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">SYSTEM PREFERENCES</span>
+              <h2>Settings</h2>
+            </div>
+          </div>
+          <div class="settings-list">
+            <div class="setting-row">
+              <label for="setting-volume">Master Audio Volume (<span id="setting-volume-val">70%</span>)</label>
+              <input id="setting-volume" type="range" min="0" max="100" value="70" />
+            </div>
+            <div class="setting-row">
+              <label for="setting-mute">Mute All Audio</label>
+              <input id="setting-mute" type="checkbox" class="toggle-input" />
+            </div>
+            <div class="setting-row">
+              <label for="setting-shake">EMP Screen Shake Effects</label>
+              <input id="setting-shake" type="checkbox" class="toggle-input" checked />
+            </div>
+            <div class="setting-row">
+              <label for="setting-hints">Show Target Hints &amp; Node Labels</label>
+              <input id="setting-hints" type="checkbox" class="toggle-input" checked />
+            </div>
+            <div class="setting-row setting-danger">
+              <div>
+                <strong>Reset Saved Progress</strong>
+                <div class="setting-sub">Clears unlocked sectors, best scores, and star ratings.</div>
+              </div>
+              <button id="btn-reset-progress" class="btn btn-danger">Reset Data</button>
+            </div>
+            <div id="reset-confirm-msg" class="reset-confirm hidden"></div>
+          </div>
+          <div class="panel-footer">
+            <button id="btn-settings-back" class="btn btn-secondary">← Back</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CREDITS MODAL -->
+      <section id="screen-credits" class="overlay-screen" aria-label="Credits">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">TRANSMISSION LOG</span>
+              <h2>Credits</h2>
+            </div>
+          </div>
+          <div class="credits-body">
+            <p class="credits-title">CONFLUENT CANAL: VOLTAGE NEXUS</p>
+            <p>A 2D Hydro-Electrical Strategy Game built with HTML5 Canvas, Vanilla ES Modules, and Procedural Web Audio Synthesis.</p>
+            <div class="credits-grid">
+              <div><span>Architecture</span><strong>Modular Vanilla JS (ES6+)</strong></div>
+              <div><span>Physics &amp; Math</span><strong>Real-Time Confluent Voltage Divider</strong></div>
+              <div><span>Rendering</span><strong>1280×720 Responsive HTML5 Canvas</strong></div>
+              <div><span>Audio Engine</span><strong>Original Web Audio API Synthesizer</strong></div>
+              <div><span>Persistence</span><strong>Browser localStorage Progression</strong></div>
+              <div><span>Version</span><strong>v1.0 Release Candidate</strong></div>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button id="btn-credits-back" class="btn btn-secondary">← Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAUSE OVERLAY -->
+      <section id="screen-pause" class="overlay-screen" aria-label="Game Paused">
+        <div class="panel-card panel-compact">
+          <span class="panel-kicker">SIMULATION SUSPENDED</span>
+          <h2>Game Paused</h2>
+          <p id="pause-level-info" class="modal-subtitle">Level 1: Canal Initiation</p>
+          <div class="modal-actions-vertical">
+            <button id="btn-resume" class="btn btn-primary">▶ Resume (Space)</button>
+            <button id="btn-pause-restart" class="btn btn-secondary">↻ Restart Level (R)</button>
+            <button id="btn-pause-settings" class="btn btn-secondary">⚙ Settings</button>
+            <button id="btn-pause-menu" class="btn btn-secondary">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL COMPLETE OVERLAY -->
+      <section id="screen-complete" class="overlay-screen" aria-label="Level Complete">
+        <div class="panel-card">
+          <span class="panel-kicker">SYNCHRONIZATION ACHIEVED</span>
+          <h2 id="complete-title">Sector Stabilized!</h2>
+          <div id="complete-stars" class="stars-display" aria-label="Star Rating">★★★</div>
+          <div class="results-grid">
+            <div class="result-item"><span>Final Score</span><strong id="res-score">0</strong></div>
+            <div class="result-item"><span>Best Score</span><strong id="res-best">0</strong></div>
+            <div class="result-item"><span>Completion Time</span><strong id="res-time">0.0s</strong></div>
+            <div class="result-item"><span>Voltage Accuracy</span><strong id="res-accuracy">0%</strong></div>
+            <div class="result-item"><span>Integrity Left</span><strong id="res-integrity">100%</strong></div>
+            <div class="result-item"><span>Control Efficiency</span><strong id="res-efficiency">100%</strong></div>
+          </div>
+          <p id="complete-message" class="modal-subtitle"></p>
+          <div class="modal-actions">
+            <button id="btn-next-level" class="btn btn-primary">Next Sector →</button>
+            <button id="btn-replay-level" class="btn btn-secondary">↻ Replay</button>
+            <button id="btn-complete-menu" class="btn btn-secondary">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME OVER OVERLAY -->
+      <section id="screen-gameover" class="overlay-screen" aria-label="Game Over">
+        <div class="panel-card panel-compact panel-danger">
+          <span class="panel-kicker danger-text">SYSTEM FAILURE</span>
+          <h2>Grid Collapse</h2>
+          <p id="gameover-reason" class="gameover-reason">Motor overload depleted system integrity.</p>
+          <div class="results-grid results-two">
+            <div class="result-item"><span>Sector</span><strong id="go-level">Level 2</strong></div>
+            <div class="result-item"><span>Elapsed Time</span><strong id="go-time">0.0s</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-retry-level" class="btn btn-primary">↻ Retry Sector (R)</button>
+            <button id="btn-gameover-menu" class="btn btn-secondary">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL VICTORY OVERLAY -->
+      <section id="screen-victory" class="overlay-screen" aria-label="Campaign Victory">
+        <div class="panel-card panel-victory">
+          <span class="panel-kicker victory-text">ALL SECTORS SYNCHRONIZED</span>
+          <h2>VOLTAGE NEXUS MASTERED!</h2>
+          <div id="victory-stars" class="stars-display">★★★</div>
+          <p class="modal-subtitle">
+            You stabilized the entire Confluent Canal delta network under surging loads, EMP strikes, and silted floodgates!
+          </p>
+          <div class="results-grid">
+            <div class="result-item"><span>Final Level Score</span><strong id="vic-level-score">0</strong></div>
+            <div class="result-item"><span>Total Campaign Score</span><strong id="vic-total-score">0</strong></div>
+            <div class="result-item"><span>Total Stars Earned</span><strong id="vic-total-stars">0 / 15 ★</strong></div>
+            <div class="result-item"><span>Final Accuracy</span><strong id="vic-accuracy">0%</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-victory-replay" class="btn btn-primary">↻ Replay Sector 5</button>
+            <button id="btn-victory-levels" class="btn btn-secondary">⊞ Level Select</button>
+            <button id="btn-victory-menu" class="btn btn-secondary">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
