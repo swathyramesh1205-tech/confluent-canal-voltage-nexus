@@ -11,6 +11,8 @@ export class ControlManager {
     this.callbacks = callbacks;
     this.draggingPotId = null;
     this.hoveredTarget = null;
+    this.hoveredHit = null;
+    this.pointerPos = { x: 0, y: 0 };
     this.keysDown = new Set();
     this.lastEnterAt = 0;
 
@@ -66,7 +68,14 @@ export class ControlManager {
       }
     }
 
-    // 3. Nodes (selectable for inspection)
+    // 3. Floodgates (hover telemetry)
+    for (const fg of state.floodgates || []) {
+      if (Math.abs(x - fg.config.x) <= 36 && Math.abs(y - fg.config.y) <= 26) {
+        return { type: 'floodgate', id: fg.config.id, obj: fg };
+      }
+    }
+
+    // 4. Nodes (selectable for inspection)
     for (const node of state.nodes) {
       const dist = Math.hypot(x - node.x, y - node.y);
       if (dist <= 32) {
@@ -117,6 +126,7 @@ export class ControlManager {
     }
 
     const { x, y } = this.toCanvasCoords(e.clientX, e.clientY);
+    this.pointerPos = { x, y };
 
     if (this.draggingPotId) {
       const pot = state.potentiometers.find((p) => p.id === this.draggingPotId);
@@ -126,16 +136,20 @@ export class ControlManager {
       } else {
         this.draggingPotId = null;
       }
+      this.hoveredHit = null;
       this.canvas.style.cursor = 'ew-resize';
       return;
     }
 
     const hit = this._hitTest(x, y, state);
     this.hoveredTarget = hit ? hit.id : null;
+    this.hoveredHit = hit;
     if (!hit) {
       this.canvas.style.cursor = 'default';
     } else if (hit.type === 'pot') {
       this.canvas.style.cursor = hit.obj.lockTimer > 0 ? 'not-allowed' : 'ew-resize';
+    } else if (hit.type === 'floodgate') {
+      this.canvas.style.cursor = 'help';
     } else {
       this.canvas.style.cursor = 'pointer';
     }

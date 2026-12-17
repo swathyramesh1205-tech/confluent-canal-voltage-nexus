@@ -611,6 +611,7 @@ class VoltageNexusGame {
     this._drawMotors(ctx, st, snap);
     this._drawSourceReservoir(ctx, snap);
     this._drawTutorialOverlay(ctx, st);
+    this._drawHoverTooltip(ctx, st, snap);
     this.effects.render(ctx);
 
     ctx.restore();
@@ -1334,6 +1335,82 @@ class VoltageNexusGame {
     ctx.fillStyle = '#bdf8ff';
     ctx.font = '600 13px Segoe UI, sans-serif';
     ctx.fillText(msg, 640, 110);
+    ctx.restore();
+  }
+
+  _drawHoverTooltip(ctx, st, snap) {
+    if (st.mode !== 'PLAYING' || !this.controls.hoveredHit) return;
+    const hit = this.controls.hoveredHit;
+    const lines = [];
+
+    if (hit.type === 'pot') {
+      const pot = hit.obj;
+      lines.push(`${pot.id} • ${pot.label}`);
+      lines.push(`Position: ${pot.value.toFixed(1)}% (Range ${pot.min}–${pot.max}%)`);
+      lines.push(
+        pot.lockTimer > 0
+          ? `Status: EMP LOCKED (${pot.lockTimer.toFixed(1)}s)`
+          : 'Drag slider or use A/D (Shift for fine)'
+      );
+    } else if (hit.type === 'switch') {
+      const sw = hit.obj;
+      const nextMode = sw.modes[(sw.modeIndex + 1) % sw.modes.length];
+      lines.push(`${sw.id} • ${sw.label}`);
+      lines.push(`Active: ${sw.modes[sw.modeIndex]}`);
+      lines.push(
+        sw.lockTimer > 0
+          ? `Status: EMP LOCKED (${sw.lockTimer.toFixed(1)}s)`
+          : `Click / Enter to switch → ${nextMode}`
+      );
+    } else if (hit.type === 'floodgate') {
+      const fg = hit.obj;
+      const bypassed =
+        st.switches.find((s) => s.id === fg.config.bypassSwitchId)?.modeIndex === 1;
+      lines.push(`${fg.config.label} (${fg.status})`);
+      lines.push(`Protected by Switch ${fg.config.bypassSwitchId}`);
+      lines.push(
+        bypassed
+          ? 'Bypass Active — Flow Safe'
+          : `Phase Timer: ${fg.remaining.toFixed(1)}s`
+      );
+    } else if (hit.type === 'node') {
+      const node = hit.obj;
+      const v = snap.nodeVoltages[node.id];
+      const status = snap.nodeStatuses[node.id];
+      lines.push(`${node.label} (${node.id})`);
+      if (typeof v === 'number') lines.push(`Live Voltage: ${v.toFixed(1)}V`);
+      if (status) {
+        lines.push(`Target: ${status.min}–${status.max}V (${status.ok ? 'OK' : 'ADJUST'})`);
+      } else {
+        lines.push('Click to inspect node');
+      }
+    }
+
+    if (lines.length === 0) return;
+
+    ctx.save();
+    ctx.font = '600 11px Segoe UI, sans-serif';
+    const maxTextW = Math.max(...lines.map((l) => ctx.measureText(l).width));
+    const boxW = maxTextW + 22;
+    const boxH = lines.length * 16 + 14;
+    let tx = this.controls.pointerPos.x + 16;
+    let ty = this.controls.pointerPos.y - boxH - 10;
+    if (tx + boxW > LOGICAL_WIDTH - 16) tx = this.controls.pointerPos.x - boxW - 14;
+    if (ty < 84) ty = this.controls.pointerPos.y + 18;
+
+    ctx.fillStyle = 'rgba(4, 13, 32, 0.94)';
+    ctx.strokeStyle = 'rgba(0, 243, 255, 0.6)';
+    ctx.lineWidth = 1.5;
+    this._roundRect(ctx, tx, ty, boxW, boxH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    lines.forEach((line, idx) => {
+      ctx.fillStyle = idx === 0 ? '#00f3ff' : '#d6eeff';
+      ctx.font = idx === 0 ? '700 11px Segoe UI, sans-serif' : '600 11px Segoe UI, sans-serif';
+      ctx.fillText(line, tx + 11, ty + 18 + idx * 16);
+    });
     ctx.restore();
   }
 
