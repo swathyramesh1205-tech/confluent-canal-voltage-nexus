@@ -590,6 +590,22 @@ body {
   letter-spacing: 0.1em;
 }
 
+.level-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3cqw;
+}
+
+.level-tag {
+  padding: 0.18cqh 0.42cqw;
+  border-radius: 4px;
+  font-size: clamp(8px, 1.15cqh, 10px);
+  font-weight: 700;
+  color: #9de8ff;
+  background: rgba(0, 243, 255, 0.1);
+  border: 1px solid rgba(0, 243, 255, 0.25);
+}
+
 /* ==================== HOW TO PLAY ==================== */
 .howto-grid {
   display: grid;

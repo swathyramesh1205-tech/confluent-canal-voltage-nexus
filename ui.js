@@ -299,6 +299,15 @@ export class UIManager {
       const starsCount = rec.stars || 0;
       const starsStr = '★'.repeat(starsCount) + '☆'.repeat(3 - starsCount);
 
+      const tags = [`${lvl.inputVoltage}V`];
+      if (lvl.inputSurge?.amplitude > 0) tags.push('Surge');
+      if (lvl.emp?.enabled) tags.push('EMP');
+      if (lvl.floodgates?.length > 0) tags.push(`${lvl.floodgates.length} Gates`);
+      if (Object.keys(lvl.targets?.nodes || {}).length > 0) {
+        tags.push(`${Object.keys(lvl.targets.nodes).length} Nodes`);
+      }
+      if (lvl.timeLimit > 0) tags.push(`${lvl.timeLimit}s`);
+
       const card = document.createElement('div');
       card.className = `level-card ${unlocked ? 'unlocked' : 'locked'}`;
       card.innerHTML = `
@@ -308,6 +317,7 @@ export class UIManager {
         </div>
         <h3>${lvl.name}</h3>
         <p>${lvl.description}</p>
+        <div class="level-tags">${tags.map((t) => `<span class="level-tag">${t}</span>`).join('')}</div>
         <div class="level-card-meta">
           <span>Status: ${rec.completed ? 'Cleared' : unlocked ? 'Ready' : 'Locked'}</span>
           <span>Best: ${rec.bestScore ? rec.bestScore : '—'}</span>
