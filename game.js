@@ -1190,8 +1190,8 @@ class VoltageNexusGame {
   _drawFloodgates(ctx, st) {
     for (const fg of st.floodgates) {
       const { x, y, label, bypassSwitchId } = fg.config;
-      const bypassed =
-        st.switches.find((s) => s.id === bypassSwitchId)?.modeIndex === 1;
+      const sw = st.switches.find((s) => s.id === bypassSwitchId);
+      const bypassed = sw?.modeIndex === 1;
 
       const color =
         fg.status === 'SILTED'
@@ -1201,6 +1201,24 @@ class VoltageNexusGame {
           : fg.status === 'WARNING'
           ? '#ffab00'
           : '#2979ff';
+
+      // Control link line connecting floodgate to its bypass switch
+      if (sw) {
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.lineDashOffset = -(this.effects.ambientTime * 22);
+        ctx.strokeStyle = bypassed
+          ? 'rgba(0, 230, 118, 0.75)'
+          : fg.status === 'OPEN'
+          ? 'rgba(41, 121, 255, 0.35)'
+          : color;
+        ctx.lineWidth = fg.status === 'OPEN' ? 1.4 : 2.2;
+        ctx.beginPath();
+        ctx.moveTo(sw.x + 28, sw.y - 22);
+        ctx.lineTo(x - 14, y + 24);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       ctx.save();
       ctx.fillStyle = 'rgba(7, 18, 40, 0.94)';
