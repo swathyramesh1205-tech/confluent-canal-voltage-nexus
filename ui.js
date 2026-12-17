@@ -86,6 +86,7 @@ export class UIManager {
       hudLevelName: document.getElementById('hud-level-name'),
       hudTimer: document.getElementById('hud-timer'),
       hudScore: document.getElementById('hud-score'),
+      hudScoreStars: document.getElementById('hud-score-stars'),
       hudInputV: document.getElementById('hud-input-v'),
       hudMotorA: document.getElementById('hud-motor-a'),
       hudMotorATarget: document.getElementById('hud-motor-a-target'),
@@ -342,6 +343,11 @@ export class UIManager {
     }
 
     this.el.hudScore.textContent = String(Math.round(state.liveScore));
+    if (this.el.hudScoreStars) {
+      const stars = Math.max(1, Math.min(3, state.projectedStars || 1));
+      this.el.hudScoreStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      this.el.hudScoreStars.style.color = stars === 3 ? '#ffd54f' : stars === 2 ? '#8efac3' : '#9dc5ec';
+    }
     this.el.hudInputV.textContent = `${snapshot.inputVoltage.toFixed(1)}V`;
 
     this.el.hudMotorA.textContent = `${snapshot.motorA.toFixed(1)}V`;

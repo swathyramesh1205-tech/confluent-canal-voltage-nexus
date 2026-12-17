@@ -82,6 +82,7 @@ class VoltageNexusGame {
       integrity: 100,
       holdProgress: 0,
       liveScore: 0,
+      projectedStars: 3,
       adjustments: 0,
       hazardHits: 0,
       accuracyAccumulator: 0,
@@ -132,6 +133,7 @@ class VoltageNexusGame {
       integrity: 100,
       holdProgress: 0,
       liveScore: 0,
+      projectedStars: 3,
       adjustments: 0,
       hazardHits: 0,
       accuracyAccumulator: 0,
@@ -477,14 +479,13 @@ class VoltageNexusGame {
       st.integrity = clamp(st.integrity + integrityDelta, 35, 100);
     }
 
-    // 6. Accuracy & live score tracking
+    // 6. Accuracy & live projected score/stars tracking
     const acc = computeAccuracyRatio(snap, lvl);
     st.accuracyAccumulator += acc;
     st.accuracySamples += 1;
-    st.liveScore = Math.round(
-      (1000 * (st.accuracyAccumulator / st.accuracySamples) + st.integrity * 8) *
-        (0.85 + lvl.id * 0.12)
-    );
+    const liveProj = calculateLevelScore(st);
+    st.liveScore = liveProj.score;
+    st.projectedStars = liveProj.stars;
 
     // 7. Check win / loss conditions
     if (st.holdProgress >= lvl.holdRequired) {
