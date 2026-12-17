@@ -1005,10 +1005,11 @@ class VoltageNexusGame {
       const v = snap.nodeVoltages[node.id];
       const status = snap.nodeStatuses[node.id];
       const isSelected = st.selectedNodeId === node.id;
+      const cb = Boolean(this.saveData.settings.colorblindMode);
 
       let stroke = '#2979ff';
       if (status) {
-        stroke = status.ok ? '#00e676' : '#ffab00';
+        stroke = status.ok ? (cb ? '#5cf2ff' : '#00e676') : '#ffab00';
       }
 
       ctx.save();
@@ -1040,7 +1041,8 @@ class VoltageNexusGame {
       if (status && (isSelected || this.saveData.settings.showHints)) {
         ctx.fillStyle = status.ok ? '#8efac3' : '#ffd180';
         ctx.font = '600 10px Segoe UI, sans-serif';
-        ctx.fillText(`[${status.min}–${status.max}V]`, node.x, node.y + 39);
+        const badge = cb ? (status.ok ? '✓ ' : '! ') : '';
+        ctx.fillText(`${badge}[${status.min}–${status.max}V]`, node.x, node.y + 39);
       }
       ctx.restore();
     }
@@ -1291,13 +1293,14 @@ class VoltageNexusGame {
     ];
 
     for (const m of motors) {
+      const cb = Boolean(this.saveData.settings.colorblindMode);
       const color =
         m.status === 'OPTIMAL'
-          ? '#00e676'
+          ? cb ? '#5cf2ff' : '#00e676'
           : m.status === 'OVERCHARGE'
-          ? '#ff3d57'
+          ? cb ? '#ff85b3' : '#ff3d57'
           : m.status === 'UNDERVOLT'
-          ? '#ff6e40'
+          ? '#ffab00'
           : '#00f3ff';
 
       ctx.save();
@@ -1336,7 +1339,16 @@ class VoltageNexusGame {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#eaf6ff';
       ctx.font = '800 14px Segoe UI, sans-serif';
-      ctx.fillText(m.name, m.x, m.y - 68);
+      const symbol = cb
+        ? m.status === 'OPTIMAL'
+          ? '✓ '
+          : m.status === 'OVERCHARGE'
+          ? '▲ '
+          : m.status === 'UNDERVOLT'
+          ? '▼ '
+          : '◆ '
+        : '';
+      ctx.fillText(`${symbol}${m.name}`, m.x, m.y - 68);
 
       ctx.fillStyle = color;
       ctx.font = '800 19px Segoe UI, sans-serif';

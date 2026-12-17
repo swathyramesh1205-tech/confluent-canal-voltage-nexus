@@ -12,7 +12,8 @@ export function getDefaultSaveData() {
       volume: 0.7,
       muted: false,
       screenShake: true,
-      showHints: true
+      showHints: true,
+      colorblindMode: false
     }
   };
 }
@@ -75,6 +76,7 @@ export class UIManager {
 
     this.hud = document.getElementById('game-hud');
     this.hudFooter = document.getElementById('hud-footer');
+    this.stage = document.getElementById('game-stage');
 
     this.el = {
       menuProgress: document.getElementById('menu-progress-summary'),
@@ -109,6 +111,7 @@ export class UIManager {
       settingMute: document.getElementById('setting-mute'),
       settingShake: document.getElementById('setting-shake'),
       settingHints: document.getElementById('setting-hints'),
+      settingColorblind: document.getElementById('setting-colorblind'),
       resetConfirmMsg: document.getElementById('reset-confirm-msg'),
       btnResetProgress: document.getElementById('btn-reset-progress'),
 
@@ -217,6 +220,10 @@ export class UIManager {
       this.handlers.updateSettings({ showHints: e.target.checked });
     });
 
+    this.el.settingColorblind.addEventListener('change', (e) => {
+      this.handlers.updateSettings({ colorblindMode: e.target.checked });
+    });
+
     this.el.btnResetProgress.addEventListener('click', () => {
       this.handlers.onButtonClick();
       if (!this.resetArmed) {
@@ -272,6 +279,10 @@ export class UIManager {
     this.el.settingMute.checked = Boolean(s.muted);
     this.el.settingShake.checked = Boolean(s.screenShake);
     this.el.settingHints.checked = Boolean(s.showHints);
+    this.el.settingColorblind.checked = Boolean(s.colorblindMode);
+    if (this.stage) {
+      this.stage.classList.toggle('colorblind-mode', Boolean(s.colorblindMode));
+    }
     this.el.hudMuteBtn.textContent = s.muted ? '🔇' : '🔊';
 
     this._renderLevelGrid(saveData);

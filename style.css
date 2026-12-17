@@ -776,6 +776,28 @@ body {
   margin: 1.2cqh 0 1.6cqh;
 }
 
+.colorblind-mode .ok-text {
+  color: #5cf2ff;
+}
+
+.colorblind-mode .warn-text {
+  color: #ffe066;
+}
+
+.colorblind-mode .danger-text {
+  color: #ff77aa;
+}
+
+.colorblind-mode .status-clear {
+  color: #5cf2ff;
+  border-color: rgba(92, 242, 255, 0.55);
+}
+
+.colorblind-mode .status-alert {
+  color: #ff85b3;
+  border-color: rgba(255, 133, 179, 0.7);
+}
+
 @keyframes pulseBadge {
   0%, 100% {
     opacity: 1;
