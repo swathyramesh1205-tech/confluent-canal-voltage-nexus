@@ -553,11 +553,13 @@ class VoltageNexusGame {
       completed: false,
       bestScore: 0,
       stars: 0,
-      bestTime: 0
+      bestTime: 0,
+      bestAccuracy: 0
     };
 
     const bestScore = Math.max(prev.bestScore || 0, results.score);
     const bestStars = Math.max(prev.stars || 0, results.stars);
+    const bestAccuracy = Math.max(prev.bestAccuracy || 0, results.accuracyPct);
     const bestTime =
       prev.bestTime && prev.bestTime > 0
         ? Math.min(prev.bestTime, results.elapsedTime)
@@ -567,7 +569,8 @@ class VoltageNexusGame {
       completed: true,
       bestScore,
       stars: bestStars,
-      bestTime
+      bestTime,
+      bestAccuracy
     };
 
     if (lvl.id >= this.saveData.unlockedLevel && lvl.id < LEVELS.length) {

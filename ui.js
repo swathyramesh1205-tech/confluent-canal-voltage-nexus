@@ -319,8 +319,8 @@ export class UIManager {
         <p>${lvl.description}</p>
         <div class="level-tags">${tags.map((t) => `<span class="level-tag">${t}</span>`).join('')}</div>
         <div class="level-card-meta">
-          <span>Status: ${rec.completed ? 'Cleared' : unlocked ? 'Ready' : 'Locked'}</span>
-          <span>Best: ${rec.bestScore ? rec.bestScore : '—'}</span>
+          <span>${rec.bestTime ? `Best Time: ${rec.bestTime.toFixed(1)}s` : `Status: ${unlocked ? 'Ready' : 'Locked'}`}</span>
+          <span>Best: ${rec.bestScore ? `${rec.bestScore}${rec.bestAccuracy ? ` (${rec.bestAccuracy}%)` : ''}` : '—'}</span>
         </div>
       `;
 
