@@ -1,0 +1,11 @@
+{
+  "name": "confluent-canal-voltage-nexus",
+  "version": "1.0.0",
+  "description": "2D hydro-electrical strategy game built with HTML5 Canvas and Vanilla ES Modules.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check game.js && node --check physics.js && node --check levels.js && node --check controls.js && node --check effects.js && node --check ui.js"
+  },
+  "license": "MIT"
+}
