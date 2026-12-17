@@ -627,6 +627,7 @@ class VoltageNexusGame {
     this._drawPotentiometers(ctx, st, snap);
     this._drawMotors(ctx, st, snap);
     this._drawSourceReservoir(ctx, st, snap);
+    this._drawEmpWarningReticle(ctx, st);
     this._drawTutorialOverlay(ctx, st);
     this._drawHoverTooltip(ctx, st, snap);
     this.effects.render(ctx);
@@ -1379,6 +1380,38 @@ class VoltageNexusGame {
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 12px Segoe UI, sans-serif';
     ctx.fillText(`${Math.round(pct * 100)}%`, 1110, 404);
+    ctx.restore();
+  }
+
+  _drawEmpWarningReticle(ctx, st) {
+    const emp = st.level.emp;
+    if (!emp.enabled || st.empCountdown > emp.warningDuration) return;
+
+    const target =
+      st.potentiometers.find((p) => p.id === st.lastUsedControlId) ||
+      st.switches.find((s) => s.id === st.lastUsedControlId);
+    if (!target) return;
+
+    const t = this.effects.ambientTime;
+    const pulse = 1 + Math.sin(t * 14) * 0.14;
+    const radius = (target.width ? 42 : 34) * pulse;
+
+    ctx.save();
+    ctx.translate(target.x, target.y);
+    ctx.rotate(t * 2.4);
+    ctx.strokeStyle = 'rgba(255, 171, 0, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffab00';
+    ctx.font = '800 10px Segoe UI, sans-serif';
+    ctx.fillText(`⚡ EMP LOCK TARGET (${st.empCountdown.toFixed(1)}s)`, target.x, target.y + 42);
     ctx.restore();
   }
 
