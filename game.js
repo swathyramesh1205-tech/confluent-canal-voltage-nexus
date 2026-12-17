@@ -456,6 +456,7 @@ class VoltageNexusGame {
         st.hazardHits += 1;
         st.backpressureCooldown = 1.4;
         this.audio.playFloodgateAlarm();
+        this.effects.triggerFlash('rgba(255, 61, 87, 0.38)', 0.45);
         for (const bp of snap.backpressures) {
           const fg = st.floodgates.find((g) => g.config.id === bp.gateId);
           if (fg) this.effects.spawnSparks(fg.config.x, fg.config.y, 12, '#ff3d57', 130);
@@ -540,6 +541,7 @@ class VoltageNexusGame {
 
     this.effects.spawnShockwave(targetCtrl.x, targetCtrl.y, '#00f3ff', 520);
     this.effects.spawnSparks(targetCtrl.x, targetCtrl.y, 24, '#7df9ff', 190);
+    this.effects.triggerFlash('rgba(0, 243, 255, 0.32)', 0.45);
     this.effects.triggerShake(7, 0.35);
     this.audio.playEmpPulse();
   }
@@ -587,11 +589,13 @@ class VoltageNexusGame {
       st.mode = 'VICTORY';
       st.victoryBurstTimer = 0.2;
       this.effects.spawnVictoryBurst(640, 360);
+      this.effects.triggerFlash('rgba(0, 230, 118, 0.36)', 0.7);
       this.audio.playVictory();
       this.ui.showVictory(results, this.saveData);
     } else {
       st.mode = 'LEVEL_COMPLETE';
       this.effects.spawnVictoryBurst(640, 360);
+      this.effects.triggerFlash('rgba(0, 230, 118, 0.32)', 0.6);
       this.audio.playLevelComplete();
       this.ui.showLevelComplete(lvl, results, bestScore, lvl.id < LEVELS.length);
     }
@@ -603,6 +607,7 @@ class VoltageNexusGame {
     this.controls.keysDown.clear();
     this.audio.stopMotorHum();
     this.effects.triggerShake(9, 0.45);
+    this.effects.triggerFlash('rgba(255, 61, 87, 0.5)', 0.65);
     this.audio.playGameOver();
     this.ui.showGameOver(this.state.level, reason, this.state.elapsedTime);
   }

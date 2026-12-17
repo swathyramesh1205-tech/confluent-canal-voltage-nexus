@@ -160,6 +160,9 @@ export class EffectsManager {
     this.shockwaves = [];
     this.shakeTimer = 0;
     this.shakeIntensity = 0;
+    this.flashTimer = 0;
+    this.flashDuration = 0.4;
+    this.flashColor = 'rgba(0, 243, 255, 0.25)';
     this.ambientTime = 0;
   }
 
@@ -168,6 +171,13 @@ export class EffectsManager {
     this.shockwaves = [];
     this.shakeTimer = 0;
     this.shakeIntensity = 0;
+    this.flashTimer = 0;
+  }
+
+  triggerFlash(color = 'rgba(0, 243, 255, 0.25)', duration = 0.4) {
+    this.flashColor = color;
+    this.flashDuration = Math.max(0.05, duration);
+    this.flashTimer = this.flashDuration;
   }
 
   triggerShake(intensity = 6, duration = 0.35) {
@@ -229,6 +239,9 @@ export class EffectsManager {
     if (this.shakeTimer > 0) {
       this.shakeTimer = Math.max(0, this.shakeTimer - dt);
     }
+    if (this.flashTimer > 0) {
+      this.flashTimer = Math.max(0, this.flashTimer - dt);
+    }
 
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i];
@@ -289,6 +302,18 @@ export class EffectsManager {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    if (this.flashTimer > 0) {
+      const alpha = this.flashTimer / this.flashDuration;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const grad = ctx.createRadialGradient(640, 360, 220, 640, 360, 740);
+      grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      grad.addColorStop(1, this.flashColor);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1280, 720);
       ctx.restore();
     }
   }
