@@ -5,7 +5,8 @@ import {
   clamp,
   evaluateNetwork,
   computeAccuracyRatio,
-  calculateLevelScore
+  calculateLevelScore,
+  computeMotorDelta
 } from './physics.js';
 import { AudioEngine, EffectsManager, drawAnimatedCanal } from './effects.js';
 import { ControlManager, LOGICAL_WIDTH, LOGICAL_HEIGHT } from './controls.js';
@@ -1271,8 +1272,9 @@ class VoltageNexusGame {
 
       ctx.fillStyle = '#9cc8f0';
       ctx.font = '600 11px Segoe UI, sans-serif';
+      const deltaInfo = computeMotorDelta(m.voltage, m.target);
       ctx.fillText(
-        `Target ${m.target.min}–${m.target.max}V • ${m.status}`,
+        `Target ${m.target.min}–${m.target.max}V • ${deltaInfo.label}`,
         m.x,
         m.y + 98
       );
@@ -1286,11 +1288,14 @@ class VoltageNexusGame {
       this._roundRect(ctx, barX, barY, barW, 10, 5);
       ctx.fill();
 
-      // Green target band
+      // Green target band & optimal midpoint marker
       const minX = barX + (m.target.min / maxScale) * barW;
       const maxX = barX + (m.target.max / maxScale) * barW;
+      const midX = (minX + maxX) / 2;
       ctx.fillStyle = 'rgba(0, 230, 118, 0.32)';
       ctx.fillRect(minX, barY, Math.max(4, maxX - minX), 10);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.fillRect(midX - 0.75, barY, 1.5, 10);
 
       // Current voltage needle
       const vX = barX + clamp(m.voltage / maxScale, 0, 1) * barW;

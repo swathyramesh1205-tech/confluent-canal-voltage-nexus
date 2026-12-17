@@ -256,6 +256,23 @@ export function classifyVoltage(v, target) {
   return 'ADJUSTING';
 }
 
+export function computeMotorDelta(v, target) {
+  const midpoint = (target.min + target.max) / 2;
+  if (v >= target.min && v <= target.max) {
+    return {
+      delta: v - midpoint,
+      inRange: true,
+      label: `Δ ${(v - midpoint >= 0 ? '+' : '') + (v - midpoint).toFixed(1)}V`
+    };
+  }
+  const edgeDelta = v < target.min ? v - target.min : v - target.max;
+  return {
+    delta: edgeDelta,
+    inRange: false,
+    label: edgeDelta < 0 ? `${edgeDelta.toFixed(1)}V LOW` : `+${edgeDelta.toFixed(1)}V HIGH`
+  };
+}
+
 export function computeAccuracyRatio(snapshot, level) {
   const tA = level.targets.motorA;
   const tB = level.targets.motorB;

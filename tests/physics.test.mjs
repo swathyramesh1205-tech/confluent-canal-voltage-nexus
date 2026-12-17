@@ -9,7 +9,8 @@ import {
   evaluateNetwork,
   classifyVoltage,
   computeAccuracyRatio,
-  calculateLevelScore
+  calculateLevelScore,
+  computeMotorDelta
 } from '../physics.js';
 
 function buildTestState(levelId, potValues = {}, switchModes = {}, elapsedTime = 0) {
@@ -113,4 +114,19 @@ test('classifyVoltage and scoring produce accurate statuses and star thresholds'
   const result = calculateLevelScore(st);
   assert.equal(result.stars, 3);
   assert.ok(result.score >= st.level.starThresholds[2]);
+});
+
+test('computeMotorDelta reports exact low, high, and in-range offsets', () => {
+  const target = { min: 55, max: 65, overcharge: 85, undervolt: 20 };
+  const low = computeMotorDelta(51.5, target);
+  assert.equal(low.inRange, false);
+  assert.equal(low.label, '-3.5V LOW');
+
+  const high = computeMotorDelta(69.2, target);
+  assert.equal(high.inRange, false);
+  assert.equal(high.label, '+4.2V HIGH');
+
+  const mid = computeMotorDelta(60, target);
+  assert.equal(mid.inRange, true);
+  assert.equal(mid.label, 'Δ +0.0V');
 });
