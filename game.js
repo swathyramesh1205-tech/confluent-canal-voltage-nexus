@@ -16,6 +16,10 @@ import {
   UIManager
 } from './ui.js';
 
+const FIXED_TIMESTEP = 1 / 60;
+const MAX_FRAME_DELTA = 0.05;
+const MAX_ACCUMULATOR = 0.15;
+
 class VoltageNexusGame {
   constructor() {
     this.canvas = document.getElementById('game-canvas');
@@ -105,6 +109,7 @@ class VoltageNexusGame {
     this.ui.openScreen('menu');
 
     this.lastFrameTime = performance.now();
+    this.physicsAccumulator = 0;
     this._loop = this._loop.bind(this);
     requestAnimationFrame(this._loop);
   }
@@ -115,6 +120,7 @@ class VoltageNexusGame {
     const level = getLevelById(levelId);
     this.effects.reset();
     this.controls.draggingPotId = null;
+    this.physicsAccumulator = 0;
 
     this.state = {
       mode: 'PLAYING',
@@ -183,6 +189,7 @@ class VoltageNexusGame {
     if (this.state.mode !== 'PAUSED') return;
     this.state.mode = 'PLAYING';
     this.ui.hideAllScreens();
+    this.physicsAccumulator = 0;
     this.lastFrameTime = performance.now();
   }
 
@@ -322,15 +329,20 @@ class VoltageNexusGame {
   _loop(now) {
     const rawDt = (now - this.lastFrameTime) / 1000;
     this.lastFrameTime = now;
-    const dt = Math.min(Math.max(rawDt, 0), 0.05);
+    const dt = Math.min(Math.max(rawDt, 0), MAX_FRAME_DELTA);
 
     this.effects.update(dt);
 
     if (this.state.mode === 'PLAYING') {
+      this.physicsAccumulator = Math.min(this.physicsAccumulator + dt, MAX_ACCUMULATOR);
       const shiftHeld =
         this.controls.keysDown.has('ShiftLeft') || this.controls.keysDown.has('ShiftRight');
-      this.controls.updateContinuousKeyboard(dt, shiftHeld);
-      this._updatePlaying(dt);
+
+      while (this.physicsAccumulator >= FIXED_TIMESTEP && this.state.mode === 'PLAYING') {
+        this.controls.updateContinuousKeyboard(FIXED_TIMESTEP, shiftHeld);
+        this._updatePlaying(FIXED_TIMESTEP);
+        this.physicsAccumulator -= FIXED_TIMESTEP;
+      }
     } else if (this.state.mode === 'VICTORY') {
       this.state.victoryBurstTimer -= dt;
       if (this.state.victoryBurstTimer <= 0) {
