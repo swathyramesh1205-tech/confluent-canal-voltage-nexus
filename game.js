@@ -62,6 +62,8 @@ class VoltageNexusGame {
       nudgeSelectedPot: (delta, countMove) => this.nudgeSelectedPot(delta, countMove),
       toggleSwitch: (id) => this.toggleSwitch(id),
       cycleControl: (dir) => this.cycleControl(dir),
+      selectPotByIndex: (idx) => this.selectPotByIndex(idx),
+      toggleSwitchByIndex: (idx) => this.toggleSwitchByIndex(idx),
       confirmSelected: () => this.confirmSelected(),
       onLockedAttempt: (id) => this.onLockedAttempt(id),
       onDragEnd: () => {},
@@ -305,6 +307,20 @@ class VoltageNexusGame {
     const nextIdx = (idx + dir + allIds.length) % allIds.length;
     this.state.selectedControlId = allIds[nextIdx];
     this.audio.playClick();
+  }
+
+  selectPotByIndex(idx) {
+    const pot = this.state.potentiometers[idx];
+    if (!pot) return;
+    this.state.selectedControlId = pot.id;
+    this.audio.playClick();
+  }
+
+  toggleSwitchByIndex(idx) {
+    const sw = this.state.switches[idx];
+    if (!sw) return;
+    this.state.selectedControlId = sw.id;
+    this.toggleSwitch(sw.id);
   }
 
   confirmSelected() {

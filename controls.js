@@ -215,6 +215,16 @@ export class ControlManager {
       return;
     }
 
+    if (!e.repeat && ['1', '2', '3', '4', '5', '6', '7'].includes(e.key)) {
+      const num = Number(e.key);
+      if (num <= 4) {
+        this.callbacks.selectPotByIndex(num - 1);
+      } else {
+        this.callbacks.toggleSwitchByIndex(num - 5);
+      }
+      return;
+    }
+
     if (key === 'a' || key === 'd' || code === 'ArrowLeft' || code === 'ArrowRight') {
       this.keysDown.add(code);
       if (!e.repeat) {
