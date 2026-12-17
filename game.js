@@ -633,6 +633,7 @@ class VoltageNexusGame {
     this._drawMotors(ctx, st, snap);
     this._drawSourceReservoir(ctx, st, snap);
     this._drawEmpWarningReticle(ctx, st);
+    this._drawNodeInspector(ctx, st, snap);
     this._drawTutorialOverlay(ctx, st);
     this._drawHoverTooltip(ctx, st, snap);
     this.effects.render(ctx);
@@ -1447,6 +1448,67 @@ class VoltageNexusGame {
     ctx.fillStyle = '#ffab00';
     ctx.font = '800 10px Segoe UI, sans-serif';
     ctx.fillText(`⚡ EMP LOCK TARGET (${st.empCountdown.toFixed(1)}s)`, target.x, target.y + 42);
+    ctx.restore();
+  }
+
+  _drawNodeInspector(ctx, st, snap) {
+    if (!st.selectedNodeId) return;
+    const node = st.nodes.find((n) => n.id === st.selectedNodeId);
+    if (!node) return;
+
+    const v = snap.nodeVoltages[node.id];
+    const status = snap.nodeStatuses[node.id];
+    if (typeof v !== 'number') return;
+
+    const lines = [
+      `${node.label.toUpperCase()} (${node.id})`,
+      `Live Voltage: ${v.toFixed(1)}V`
+    ];
+
+    if (status) {
+      const hint =
+        v < status.min
+          ? `Low by ${(status.min - v).toFixed(1)}V — increase inflow`
+          : v > status.max
+          ? `High by ${(v - status.max).toFixed(1)}V — divert flow`
+          : 'Optimal — within target range';
+      lines.push(`Target: ${status.min}–${status.max}V`);
+      lines.push(hint);
+    }
+
+    if (node.id === 'ALPHA' && typeof snap.flows.alphaDirect === 'number') {
+      lines.push(
+        `Outflow: A ${snap.flows.alphaDirect.toFixed(1)}V | Beta ${snap.flows.alphaToBeta.toFixed(1)}V`
+      );
+    } else if (node.id === 'GAMMA' && typeof snap.flows.gammaDirect === 'number') {
+      lines.push(
+        `Outflow: Beta ${snap.flows.gammaToBeta.toFixed(1)}V | B ${snap.flows.gammaDirect.toFixed(1)}V`
+      );
+    } else if (node.id === 'BETA' && typeof snap.flows.betaToA === 'number') {
+      lines.push(
+        `Split: To A ${snap.flows.betaToA.toFixed(1)}V | To B ${snap.flows.betaToB.toFixed(1)}V`
+      );
+    }
+
+    ctx.save();
+    const bx = 24;
+    const bw = 264;
+    const bh = 22 + lines.length * 16;
+    const by = 656 - bh;
+
+    ctx.fillStyle = 'rgba(5, 16, 40, 0.94)';
+    ctx.strokeStyle = status?.ok ? '#00e676' : '#00f3ff';
+    ctx.lineWidth = 1.6;
+    this._roundRect(ctx, bx, by, bw, bh, 9);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    lines.forEach((line, idx) => {
+      ctx.fillStyle = idx === 0 ? '#00f3ff' : idx === 3 && status && !status.ok ? '#ffab00' : '#dcf2ff';
+      ctx.font = idx === 0 ? '800 11px Segoe UI, sans-serif' : '600 11px Segoe UI, sans-serif';
+      ctx.fillText(line, bx + 12, by + 20 + idx * 16);
+    });
     ctx.restore();
   }
 
