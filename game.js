@@ -185,6 +185,7 @@ class VoltageNexusGame {
     this.state.mode = 'PAUSED';
     this.controls.draggingPotId = null;
     this.controls.keysDown.clear();
+    this.audio.stopMotorHum();
     this.ui.showPause(this.state.level);
   }
 
@@ -200,6 +201,7 @@ class VoltageNexusGame {
     this.state.mode = 'MENU';
     this.controls.draggingPotId = null;
     this.controls.keysDown.clear();
+    this.audio.stopMotorHum();
     this.ui.setHudVisible(false);
     this.ui.syncSaveUI(this.saveData);
     this.ui.openScreen('menu');
@@ -434,6 +436,7 @@ class VoltageNexusGame {
     if (snap.motorBStatus === 'OVERCHARGE' && Math.random() < 0.25) {
       this.effects.spawnSparks(1110, 525, 3, '#ff5252', 110);
     }
+    this.audio.updateMotorHum(true, snap.motorA, snap.motorB, snap.inputVoltage);
 
     // 5. Integrity & hazard penalties
     if (st.backpressureCooldown > 0) st.backpressureCooldown -= dt;
@@ -574,6 +577,7 @@ class VoltageNexusGame {
 
     this.controls.draggingPotId = null;
     this.controls.keysDown.clear();
+    this.audio.stopMotorHum();
 
     if (lvl.id === LEVELS.length) {
       st.mode = 'VICTORY';
@@ -593,6 +597,7 @@ class VoltageNexusGame {
     this.state.mode = 'GAME_OVER';
     this.controls.draggingPotId = null;
     this.controls.keysDown.clear();
+    this.audio.stopMotorHum();
     this.effects.triggerShake(9, 0.45);
     this.audio.playGameOver();
     this.ui.showGameOver(this.state.level, reason, this.state.elapsedTime);

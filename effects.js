@@ -6,6 +6,7 @@ export class AudioEngine {
     this.volume = 0.7;
     this.muted = false;
     this.lastSliderSoundAt = 0;
+    this.humNodes = null;
   }
 
   ensureContext() {
@@ -24,6 +25,49 @@ export class AudioEngine {
   setSettings({ volume, muted }) {
     if (typeof volume === 'number') this.volume = Math.max(0, Math.min(1, volume));
     if (typeof muted === 'boolean') this.muted = muted;
+    if (this.muted || this.volume <= 0) {
+      this.stopMotorHum();
+    }
+  }
+
+  updateMotorHum(active, motorA = 50, motorB = 50, maxVoltage = 120) {
+    if (!active || this.muted || this.volume <= 0) {
+      this.stopMotorHum();
+      return;
+    }
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+
+    if (!this.humNodes) {
+      const oscA = ctx.createOscillator();
+      const oscB = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscA.type = 'sine';
+      oscB.type = 'triangle';
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      oscA.connect(gain);
+      oscB.connect(gain);
+      gain.connect(ctx.destination);
+      oscA.start();
+      oscB.start();
+      this.humNodes = { oscA, oscB, gain };
+    }
+
+    const normA = Math.max(0, Math.min(1.2, motorA / Math.max(1, maxVoltage)));
+    const normB = Math.max(0, Math.min(1.2, motorB / Math.max(1, maxVoltage)));
+    const now = ctx.currentTime;
+    this.humNodes.oscA.frequency.setTargetAtTime(58 + normA * 82, now, 0.08);
+    this.humNodes.oscB.frequency.setTargetAtTime(64 + normB * 82, now, 0.08);
+    this.humNodes.gain.gain.setTargetAtTime(this.volume * 0.022, now, 0.08);
+  }
+
+  stopMotorHum() {
+    if (!this.humNodes || !this.ctx) return;
+    try {
+      this.humNodes.gain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
+    } catch {
+      // Ignore audio state errors on teardown
+    }
   }
 
   _gain(scale = 1) {
