@@ -188,7 +188,7 @@ class VoltageNexusGame {
     this.controls.draggingPotId = null;
     this.controls.keysDown.clear();
     this.audio.stopMotorHum();
-    this.ui.showPause(this.state.level);
+    this.ui.showPause(this.state.level, this.state);
   }
 
   resumeGame() {
@@ -214,7 +214,7 @@ class VoltageNexusGame {
       this.pauseGame();
     } else if (this.state.mode === 'PAUSED') {
       if (this.ui.screens.settings.classList.contains('active')) {
-        this.ui.showPause(this.state.level);
+        this.ui.showPause(this.state.level, this.state);
       } else {
         this.resumeGame();
       }

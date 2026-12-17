@@ -106,6 +106,10 @@ export class UIManager {
       hudTutorialBanner: document.getElementById('hud-tutorial-banner'),
 
       pauseLevelInfo: document.getElementById('pause-level-info'),
+      pauseMotorA: document.getElementById('pause-motor-a'),
+      pauseMotorB: document.getElementById('pause-motor-b'),
+      pauseIntegrity: document.getElementById('pause-integrity'),
+      pauseLock: document.getElementById('pause-lock'),
 
       settingVolume: document.getElementById('setting-volume'),
       settingVolumeVal: document.getElementById('setting-volume-val'),
@@ -439,8 +443,15 @@ export class UIManager {
     return 'warn-text';
   }
 
-  showPause(level) {
+  showPause(level, state = null) {
     this.el.pauseLevelInfo.textContent = `${level.code}: ${level.name} (${level.difficulty})`;
+    if (state && state.snapshot) {
+      this.el.pauseMotorA.textContent = `${state.snapshot.motorA.toFixed(1)}V`;
+      this.el.pauseMotorB.textContent = `${state.snapshot.motorB.toFixed(1)}V`;
+      this.el.pauseIntegrity.textContent = `${Math.round(state.integrity)}%`;
+      const pct = Math.round(Math.min(1, state.holdProgress / level.holdRequired) * 100);
+      this.el.pauseLock.textContent = `${pct}%`;
+    }
     this.openScreen('pause');
   }
 
