@@ -626,7 +626,7 @@ class VoltageNexusGame {
     this._drawSwitches(ctx, st);
     this._drawPotentiometers(ctx, st, snap);
     this._drawMotors(ctx, st, snap);
-    this._drawSourceReservoir(ctx, snap);
+    this._drawSourceReservoir(ctx, st, snap);
     this._drawTutorialOverlay(ctx, st);
     this._drawHoverTooltip(ctx, st, snap);
     this.effects.render(ctx);
@@ -903,7 +903,7 @@ class VoltageNexusGame {
     );
   }
 
-  _drawSourceReservoir(ctx, snap) {
+  _drawSourceReservoir(ctx, st, snap) {
     const x = 105;
     const y = 375;
     const t = this.effects.ambientTime;
@@ -941,6 +941,54 @@ class VoltageNexusGame {
     ctx.fillStyle = '#00f3ff';
     ctx.font = '800 16px Segoe UI, sans-serif';
     ctx.fillText(`${snap.inputVoltage.toFixed(1)}V`, x, y + 64);
+
+    // Surge oscilloscope preview for levels with oscillating input voltage
+    const surge = st.level.inputSurge;
+    if (surge && surge.amplitude > 0) {
+      const boxW = 112;
+      const boxH = 44;
+      const bx = x - boxW / 2;
+      const by = y + 76;
+
+      ctx.fillStyle = 'rgba(5, 16, 40, 0.9)';
+      ctx.strokeStyle = 'rgba(0, 243, 255, 0.35)';
+      ctx.lineWidth = 1.2;
+      this._roundRect(ctx, bx, by, boxW, boxH, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#8fb3d9';
+      ctx.font = '700 9px Segoe UI, sans-serif';
+      ctx.fillText(`SURGE ±${surge.amplitude}V`, x, by + 11);
+
+      const midY = by + 28;
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath();
+      ctx.moveTo(bx + 8, midY);
+      ctx.lineTo(bx + boxW - 8, midY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#00f3ff';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      const spanW = boxW - 16;
+      for (let i = 0; i <= 28; i++) {
+        const frac = i / 28;
+        const px = bx + 8 + frac * spanW;
+        const phase = ((st.elapsedTime + frac * surge.period) / surge.period) * Math.PI * 2;
+        const py = midY - Math.sin(phase) * 9;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const nowPhase = (st.elapsedTime / surge.period) * Math.PI * 2;
+      const dotY = midY - Math.sin(nowPhase) * 9;
+      ctx.fillStyle = '#ffd54f';
+      ctx.beginPath();
+      ctx.arc(bx + 8, dotY, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
