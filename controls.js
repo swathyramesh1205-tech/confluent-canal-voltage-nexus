@@ -198,7 +198,19 @@ export class ControlManager {
       return;
     }
 
-    if (state.mode !== 'PLAYING') return;
+    if (state.mode !== 'PLAYING') {
+      if ((code === 'ArrowUp' || code === 'ArrowDown' || code === 'ArrowLeft' || code === 'ArrowRight') && !e.repeat) {
+        const activeScreen = document.querySelector('.overlay-screen.active');
+        if (!activeScreen) return;
+        const buttons = Array.from(activeScreen.querySelectorAll('button:not(:disabled)'));
+        if (buttons.length === 0) return;
+        const currentIdx = buttons.indexOf(document.activeElement);
+        const step = code === 'ArrowUp' || code === 'ArrowLeft' ? -1 : 1;
+        const nextIdx = currentIdx === -1 ? 0 : (currentIdx + step + buttons.length) % buttons.length;
+        buttons[nextIdx].focus();
+      }
+      return;
+    }
 
     if ((code === 'ArrowUp' || code === 'ArrowDown' || code === 'Tab') && !e.repeat) {
       e.preventDefault();
